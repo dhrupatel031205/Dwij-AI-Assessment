@@ -53,10 +53,10 @@ For example:
 Don't want to run the entire suite? No problem. We don't believe in testing everything just because we can.
 
 ```powershell
-python -m pytest "tests/test_saucedemo.py::test_login_data_driven" -v
-python -m pytest "tests/test_saucedemo.py::test_sorting_low_to_high" -v
-python -m pytest "tests/test_saucedemo.py::test_checkout_totals" -v
-python -m pytest "tests/test_saucedemo.py::test_slow_user" -v
+python -m pytest "tests/task1_tests/test_login.py::test_login_data_driven" -v
+python -m pytest "tests/task1_tests/test_inventory.py::test_sorting_low_to_high" -v
+python -m pytest "tests/task1_tests/test_checkout.py::test_checkout_totals" -v
+python -m pytest "tests/task1_tests/test_slow_user.py::test_slow_user" -v
 ```
 
 ### 🔐 Login Testing: Trust Nobody
@@ -70,13 +70,13 @@ The login scenario is data-driven and covers three cases:
 To see the available parameter IDs:
 
 ```powershell
-python -m pytest "tests/test_saucedemo.py::test_login_data_driven" --collect-only -q
+python -m pytest "tests/task1_tests/test_login.py::test_login_data_driven" --collect-only -q
 ```
 
 Run just one case:
 
 ```powershell
-python -m pytest "tests/test_saucedemo.py::test_login_data_driven[standard-user]" -v
+python -m pytest "tests/task1_tests/test_login.py::test_login_data_driven[standard-user]" -v
 ```
 
 ### 👀 Want to Watch the Browser Work?
@@ -95,7 +95,7 @@ SLOW_MO_MS=2000
 Then run:
 
 ```powershell
-python -m pytest "tests/test_saucedemo.py::test_checkout_totals" -v
+python -m pytest "tests/task1_tests/test_checkout.py::test_checkout_totals" -v
 ```
 
 Now you can actually watch the browser click, type, navigate, and verify things.
@@ -221,7 +221,7 @@ python -m data_comparison.compare_records
 Run the focused tests:
 
 ```powershell
-python -m pytest tests/test_compare_records.py -v
+python -m pytest tests/task2_tests/test_compare_records.py -v
 ```
 
 ### 📊 Sample Output
@@ -289,8 +289,14 @@ Because QA should understand the data, not just compare strings and panic.
 │   └── SauceDemo page objects
 │
 ├── tests/
-│   ├── test_saucedemo.py
-│   └── test_compare_records.py
+│   ├── conftest.py
+│   ├── task1_tests/
+│   │   ├── test_login.py
+│   │   ├── test_inventory.py
+│   │   ├── test_checkout.py
+│   │   └── test_slow_user.py
+│   └── task2_tests/
+│       └── test_compare_records.py
 │
 ├── test-results/
 │   └── Failure screenshots
@@ -307,7 +313,8 @@ Because putting everything into one giant Python file is a crime against maintai
 
 - **Config:** Environment-based settings.
 - **Pages:** Locators and page-specific actions.
-- **Tests:** Scenarios and assertions.
+- **Task 1 tests:** SauceDemo browser scenarios and assertions.
+- **Task 2 tests:** CSV comparison scenarios and assertions.
 - **Data comparison:** Independent CSV comparison logic.
 - **Test results:** Failure evidence.
 
