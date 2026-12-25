@@ -21,6 +21,25 @@ class InventoryPage:
     def prices_as_numbers(self):
         return [float(text.replace("$", "").strip()) for text in self.prices.all_text_contents()]
 
+    def product_prices(self) -> list[tuple[str, float]]:
+        items = self.page.locator('[data-test="inventory-item"]')
+        return [
+            (
+                items.nth(index)
+                .locator('[data-test="inventory-item-name"]')
+                .inner_text()
+                .strip(),
+                float(
+                    items.nth(index)
+                    .locator('[data-test="inventory-item-price"]')
+                    .inner_text()
+                    .replace("$", "")
+                    .strip()
+                ),
+            )
+            for index in range(items.count())
+        ]
+
     def add_to_cart(self, productName: str):
         item = self.page.locator('[data-test="inventory-item"]').filter(
             has_text=productName

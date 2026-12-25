@@ -60,10 +60,21 @@ def test_sorting_low_to_high(page, baseUrl, credentials):
     inventory = InventoryPage(page)
     inventory.expect_loaded()
     inventory.sort_low_to_high()
-    prices = inventory.prices_as_numbers()
+    products = inventory.product_prices()
+    prices = [price for _, price in products]
 
     assert prices == sorted(prices), f"Prices are not in ascending order: {prices}"
-    logger.info("Prices are sorted low to high: %s", prices)
+    productWidth = max(len("Product"), *(len(name) for name, _ in products))
+    priceWidth = max(len("Price"), *(len(f"${price:.2f}") for _, price in products))
+    report = [
+        f"  {'Product':<{productWidth}}  {'Price':>{priceWidth}}",
+        "  " + "-" * (productWidth + priceWidth + 2),
+        *(
+            f"  {name:<{productWidth}}  {'$' + format(price, '.2f'):>{priceWidth}}"
+            for name, price in products
+        ),
+    ]
+    logger.info("Inventory sorted low to high:\n%s", "\n".join(report))
 
 
 def test_checkout_totals(page, baseUrl, credentials):
