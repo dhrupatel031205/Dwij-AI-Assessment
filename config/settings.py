@@ -64,3 +64,29 @@ def loginCases() -> list[LoginCase]:
         cases.append(case)
 
     return cases
+
+
+def checkoutProducts() -> list[str]:
+    try:
+        configuredProducts = json.loads(requiredEnv("SAUCE_CHECKOUT_PRODUCTS"))
+    except json.JSONDecodeError as error:
+        raise RuntimeError(
+            "SAUCE_CHECKOUT_PRODUCTS must contain a valid JSON list."
+        ) from error
+
+    if not isinstance(configuredProducts, list) or not configuredProducts:
+        raise RuntimeError("SAUCE_CHECKOUT_PRODUCTS must contain at least one product.")
+
+    products = []
+    for index, product in enumerate(configuredProducts, start=1):
+        if not isinstance(product, str) or not product.strip():
+            raise RuntimeError(
+                "Each SAUCE_CHECKOUT_PRODUCTS entry must be a non-empty product name "
+                f"(entry {index})."
+            )
+        products.append(product.strip())
+
+    if len({product.casefold() for product in products}) != len(products):
+        raise RuntimeError("SAUCE_CHECKOUT_PRODUCTS must not contain duplicates.")
+
+    return products

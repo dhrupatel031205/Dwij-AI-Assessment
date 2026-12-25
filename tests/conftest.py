@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 from config.settings import (
     baseUrl,
     browser,
+    checkoutProducts,
     headless,
     loginCases,
     requiredEnv,
@@ -25,8 +26,6 @@ def task1Data():
         "SAUCE_PERFORMANCE_USERNAME",
         "SAUCE_PASSWORD",
         "SAUCE_INVENTORY_SORT",
-        "SAUCE_CHECKOUT_PRODUCT_1",
-        "SAUCE_CHECKOUT_PRODUCT_2",
         "SAUCE_CHECKOUT_FIRST_NAME",
         "SAUCE_CHECKOUT_LAST_NAME",
         "SAUCE_CHECKOUT_POSTAL_CODE",
@@ -36,9 +35,8 @@ def task1Data():
         envNames.add(case["password_env"])
 
     values = {name: requiredEnv(name) for name in sorted(envNames)}
+    values["SAUCE_CHECKOUT_PRODUCTS"] = checkoutProducts()
     for name in (
-        "SAUCE_CHECKOUT_PRODUCT_1",
-        "SAUCE_CHECKOUT_PRODUCT_2",
         "SAUCE_CHECKOUT_FIRST_NAME",
         "SAUCE_CHECKOUT_LAST_NAME",
         "SAUCE_CHECKOUT_POSTAL_CODE",
@@ -51,13 +49,6 @@ def task1Data():
     if values["SAUCE_INVENTORY_SORT"] not in {"az", "za", "lohi", "hilo"}:
         raise pytest.UsageError(
             "SAUCE_INVENTORY_SORT must be one of: az, za, lohi, hilo."
-        )
-    if (
-        values["SAUCE_CHECKOUT_PRODUCT_1"].strip().casefold()
-        == values["SAUCE_CHECKOUT_PRODUCT_2"].strip().casefold()
-    ):
-        raise pytest.UsageError(
-            "SAUCE_CHECKOUT_PRODUCT_1 and SAUCE_CHECKOUT_PRODUCT_2 must be different."
         )
 
     return values

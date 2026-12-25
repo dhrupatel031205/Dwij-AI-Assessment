@@ -17,13 +17,11 @@ def test_checkout_totals(page, baseUrl, task1Data):
 
     inventory = InventoryPage(page)
     inventory.expect_loaded()
-    firstProduct = task1Data["SAUCE_CHECKOUT_PRODUCT_1"]
-    secondProduct = task1Data["SAUCE_CHECKOUT_PRODUCT_2"]
-    firstProductPrice = inventory.price_for(firstProduct)
-    secondProductPrice = inventory.price_for(secondProduct)
-    inventory.add_to_cart(firstProduct)
-    inventory.add_to_cart(secondProduct)
-    inventory.expect_cart_count(2)
+    products = task1Data["SAUCE_CHECKOUT_PRODUCTS"]
+    productPrices = [inventory.price_for(product) for product in products]
+    for product in products:
+        inventory.add_to_cart(product)
+    inventory.expect_cart_count(len(products))
 
     cart = CartPage(page)
     cart.open()
@@ -37,7 +35,7 @@ def test_checkout_totals(page, baseUrl, task1Data):
     itemTotal = cart.text_amount(cart.subtotal)
     tax = cart.text_amount(cart.tax)
     finalTotal = cart.text_amount(cart.total)
-    expectedItemTotal = round(firstProductPrice + secondProductPrice, 2)
+    expectedItemTotal = round(sum(productPrices), 2)
 
     assert itemTotal == expectedItemTotal, (
         f"Item total should be {expectedItemTotal}, but got {itemTotal}"
@@ -47,7 +45,8 @@ def test_checkout_totals(page, baseUrl, task1Data):
         f"{itemTotal} + {tax} = {finalTotal}"
     )
     logger.info(
-        "Checkout totals passed: items $%.2f + tax $%.2f = total $%.2f",
+        "Checkout totals passed for %d products: items $%.2f + tax $%.2f = total $%.2f",
+        len(products),
         itemTotal,
         tax,
         finalTotal,
