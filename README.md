@@ -77,7 +77,7 @@ python -m pytest "tests/task1_tests/test_login.py::test_login_data_driven" -v
 **Product sorting**
 
 ```powershell
-python -m pytest "tests/task1_tests/test_inventory.py::test_sorting_low_to_high" -v
+python -m pytest "tests/task1_tests/test_inventory.py::test_sorting_by_configured_option" -v
 ```
 
 **Checkout workflow**
@@ -164,6 +164,11 @@ All settings are loaded from `.env` through `config/settings.py`.
 | `SAUCE_PERFORMANCE_USERNAME` | From `.env` | Performance-glitch user |
 | `SAUCE_PASSWORD` | From `.env` | Valid password |
 | `SAUCE_INVALID_PASSWORD` | From `.env` | Incorrect password |
+| `SAUCE_LOGIN_CASES` | From `.env` | JSON login scenarios and expected results |
+| `SAUCE_INVENTORY_SORT` | `lohi` | Product order: `az`, `za`, `lohi`, or `hilo` |
+| `SAUCE_CHECKOUT_PRODUCT_1`, `SAUCE_CHECKOUT_PRODUCT_2` | From `.env` | Products used in checkout |
+| `SAUCE_CHECKOUT_FIRST_NAME`, `SAUCE_CHECKOUT_LAST_NAME` | From `.env` | Checkout customer name |
+| `SAUCE_CHECKOUT_POSTAL_CODE` | From `.env` | Checkout postal code |
 
 Supported browsers:
 
@@ -172,6 +177,12 @@ Supported browsers:
 - WebKit
 
 Install the selected browser through Playwright before running tests with it.
+
+Task 1 test inputs are read from `.env`. Edit `SAUCE_LOGIN_CASES` to add, remove,
+or change login scenarios; its `username_env` and `password_env` fields refer to
+the credential variables above. Change `SAUCE_INVENTORY_SORT` to select the
+inventory order, or update the checkout products and customer details without
+editing the test files.
 
 All login credentials come from `.env`. The example file contains only SauceDemo's publicly provided practice credentials and an intentionally incorrect password.
 
@@ -186,14 +197,14 @@ Here's the breakdown:
 | Scenario | What happens | QA objective |
 |---|---|---|
 | Login | Valid login, locked account, invalid password | Authentication validation |
-| Sorting | Sort products from low to high | Dynamic data verification |
+| Sorting | Sort products using the order configured in `.env` | Dynamic data verification |
 | Checkout | Add two products, verify cart and totals, complete checkout | End-to-end workflow |
 | Slow User | Wait for performance-glitch inventory | Synchronization and wait handling |
 
 **A few implementation details worth mentioning:**
 
 - **Login:** Uses data-driven testing to validate three authentication scenarios.
-- **Sorting:** Reads actual displayed product prices and compares them against ascending order. No hard-coded expected prices.
+- **Sorting:** Reads displayed product names and prices, then validates the order selected in `.env` (`az`, `za`, `lohi`, or `hilo`). No hard-coded expected prices.
 - **Checkout:** Reads prices of Sauce Labs Backpack and Sauce Labs Bike Light directly from the application.
 - **Cart:** Verifies cart badge, item total, tax-inclusive total, and checkout confirmation.
 - **Slow User:** Uses condition-based waiting with a maximum timeout of 15 seconds.

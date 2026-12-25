@@ -6,21 +6,29 @@ from pages.login_page import LoginPage
 logger = logging.getLogger(__name__)
 
 
-def test_sorting_low_to_high(page, baseUrl, credentials):
+def test_sorting_by_configured_option(page, baseUrl, task1Data):
     login = LoginPage(page)
     login.open(baseUrl)
     login.login(
-        credentials["SAUCE_STANDARD_USERNAME"],
-        credentials["SAUCE_PASSWORD"],
+        task1Data["SAUCE_STANDARD_USERNAME"],
+        task1Data["SAUCE_PASSWORD"],
     )
 
     inventory = InventoryPage(page)
     inventory.expect_loaded()
-    inventory.sort_low_to_high()
+    sortOption = task1Data["SAUCE_INVENTORY_SORT"]
+    inventory.sort_by(sortOption)
     products = inventory.product_prices()
-    prices = [price for _, price in products]
 
-    assert prices == sorted(prices), f"Prices are not in ascending order: {prices}"
+    if sortOption in {"az", "za"}:
+        sortedValues = [name.casefold() for name, _ in products]
+    else:
+        sortedValues = [price for _, price in products]
+    reverseOrder = sortOption in {"za", "hilo"}
+    assert sortedValues == sorted(sortedValues, reverse=reverseOrder), (
+        f"Inventory is not sorted for option {sortOption!r}: {sortedValues}"
+    )
+
     productWidth = max(len("Product"), *(len(name) for name, _ in products))
     priceWidth = max(len("Price"), *(len(f"${price:.2f}") for _, price in products))
     report = [
@@ -31,4 +39,6 @@ def test_sorting_low_to_high(page, baseUrl, credentials):
             for name, price in products
         ),
     ]
-    logger.info("Inventory sorted low to high:\n%s", "\n".join(report))
+    logger.info(
+        "Inventory sorted by option %s:\n%s", sortOption, "\n".join(report)
+    )

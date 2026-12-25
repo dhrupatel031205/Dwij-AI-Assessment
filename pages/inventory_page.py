@@ -14,8 +14,8 @@ class InventoryPage:
             self.page.locator('[data-test="inventory-item"]').first
         ).to_be_visible(timeout=15000)
 
-    def sort_low_to_high(self):
-        self.sortSelect.select_option("lohi")
+    def sort_by(self, option: str):
+        self.sortSelect.select_option(option)
         expect(self.prices.first).to_be_visible()
 
     def prices_as_numbers(self):
