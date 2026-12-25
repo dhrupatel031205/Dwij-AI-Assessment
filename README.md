@@ -38,7 +38,10 @@ That's it. Three commands between you and a potentially interesting test report.
 Pytest reports each test as `PASSED` or `FAILED` and logs what it actually checked.
 
 For example:
+<<<<<<< HEAD
 - The sorting test prints product names and prices in a neat terminal table. Raw number lists have had their time.
+=======
+>>>>>>> 34b357dc3e9416111e4ccd4b1c404ba682cc4628
 - Checkout reports item total, tax, final total, and confirmation message.
 - Failed tests save screenshots in `test-results/`.
 - Tests don't just say something went wrong. They bring photographic evidence. 📸
@@ -364,4 +367,8 @@ I enjoyed working on both parts, especially keeping the automation maintainable 
 
 **May your builds be green, your locators stable, and your bugs reproducible.** 💚
 
+<<<<<<< HEAD
 — Dhruv Patel
+=======
+— Dhruv Patel
+>>>>>>> 34b357dc3e9416111e4ccd4b1c404ba682cc4628
