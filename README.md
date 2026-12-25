@@ -1,23 +1,28 @@
 # 🧪 QA Automation Engineer Practical Assignment
 
-**Welcome to the repository where bugs are investigated, buttons are questioned, and CSV files are not allowed to lie.**
+### Where bugs get questioned, buttons get investigated, and CSV files are not allowed to lie.
 
-This repository contains both parts of the Dwij AI QA Automation Engineer assignment:
+Welcome to my submission for the **Dwij AI QA Automation Engineer Practical Assignment!**
+
+This repository contains two tasks:
 
 1. 🎭 **Playwright UI Automation** – Testing the SauceDemo store because even demo websites deserve proper QA.
-2. 🐍 **Python CSV Comparison** – Finding missing records, unexpected records, and mismatches. Basically, a detective agency for spreadsheets.
+2. 🐍 **Python CSV Comparison** – Finding missing records, unexpected records, and mismatches. Basically, detective work for spreadsheets.
 
-The goal wasn't just to make tests pass. It was to make them readable, maintainable, reusable, and meaningful.
+The objective wasn't just to make everything green. It was to build something readable, maintainable, reusable, and easy to debug.
+
+**Because a test passing without knowing WHY it passed is just wishful thinking.** 😉
 
 ---
 
 ## ⚙️ Before We Break Something
 
-You'll need:
+A few things you'll need:
 
-- Python 3.10 or newer
-- Internet access for SauceDemo tests
-- A little patience (especially with slow users).
+- Python 3.10 or newer.
+- Internet access for SauceDemo tests.
+- A terminal (PowerShell recommended for the commands below).
+- Basic patience. Especially when dealing with slow users.
 
 ## 🎭 Part 1: SauceDemo UI Automation
 
@@ -27,35 +32,63 @@ We're testing [SauceDemo](https://www.saucedemo.com/), a practice store where ev
 
 Open PowerShell in the repository folder and run:
 
+**Step 1: Install dependencies and Chromium**
+
 ```powershell
-python -m pip install -r requirements.txt; python -m playwright install chromium
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+```
+
+**Step 2: Configure environment variables**
+
+```powershell
 Copy-Item .env.example .env
+```
+
+**Step 3: Run the entire test suite**
+
+```powershell
 python -m pytest
 ```
 
-That's it. Three commands between you and a potentially interesting test report.
+That's it! Three steps between you and a potentially interesting test report.
 
-Pytest reports each test as `PASSED` or `FAILED` and logs what it actually checked.
+Pytest reports each test as `PASSED` or `FAILED` and logs the results it actually checked.
 
 For example:
-<<<<<<< HEAD
-- The sorting test prints product names and prices in a neat terminal table. Raw number lists have had their time.
-=======
->>>>>>> 34b357dc3e9416111e4ccd4b1c404ba682cc4628
+
+- Login tests verify successful and unsuccessful authentication.
+- Sorting prints product names and prices in a neat terminal table. Raw number lists have had their time.
 - Checkout reports item total, tax, final total, and confirmation message.
 - Failed tests save screenshots in `test-results/`.
-- Tests don't just say something went wrong. They bring photographic evidence. 📸
 
 **Important:** Copy `.env.example` to `.env` only during initial setup. If you've already configured `.env`, don't overwrite it. Your settings deserve some respect.
 
 ### 🎯 Run Individual Test Scenarios
 
-Don't want to run the entire suite? No problem. We don't believe in testing everything just because we can.
+Not interested in running the entire suite? No problem. We believe in targeted testing, not unnecessary drama.
+
+**Login testing**
 
 ```powershell
 python -m pytest "tests/task1_tests/test_login.py::test_login_data_driven" -v
+```
+
+**Product sorting**
+
+```powershell
 python -m pytest "tests/task1_tests/test_inventory.py::test_sorting_low_to_high" -v
+```
+
+**Checkout workflow**
+
+```powershell
 python -m pytest "tests/task1_tests/test_checkout.py::test_checkout_totals" -v
+```
+
+**Slow user testing**
+
+```powershell
 python -m pytest "tests/task1_tests/test_slow_user.py::test_slow_user" -v
 ```
 
@@ -63,54 +96,66 @@ python -m pytest "tests/task1_tests/test_slow_user.py::test_slow_user" -v
 
 The login scenario is data-driven and covers three cases:
 
-- `standard_user` – The good citizen who gets access.
-- `locked_out_user` – Not today, buddy.
-- Incorrect password – Because apparently, `password123` isn't always the answer.
+| User | Expected result |
+|---|---|
+| `standard_user` | < succeeds |
+| `locked_out_user` | Access denied |
+| Incorrect password | Authentication error |
 
-To see the available parameter IDs:
+The login test uses parameterization, so one test function handles multiple scenarios.
+
+Want to see the available parameter IDs?
 
 ```powershell
 python -m pytest "tests/task1_tests/test_login.py::test_login_data_driven" --collect-only -q
 ```
 
-Run just one case:
+Run only the standard user scenario:
 
 ```powershell
 python -m pytest "tests/task1_tests/test_login.py::test_login_data_driven[standard-user]" -v
 ```
 
+One test function, multiple scenarios. Less duplication, more coverage.
+
 ### 👀 Want to Watch the Browser Work?
 
-By default, tests run headlessly. Efficient, quiet, and slightly mysterious.
+By default, Playwright runs headlessly.
 
-But if you want to watch Playwright do its thing:
+Efficient, quiet, and slightly mysterious.
 
-Edit `.env`:
+But sometimes you want to see whether the browser is actually doing what you told it to do.
+
+Edit your `.env` file:
 
 ```env
 HEADLESS=false
 SLOW_MO_MS=2000
 ```
 
-Then run:
+Now run:
 
 ```powershell
 python -m pytest "tests/task1_tests/test_checkout.py::test_checkout_totals" -v
 ```
 
-Now you can actually watch the browser click, type, navigate, and verify things.
+You can watch the browser click, type, navigate, and verify things.
 
-It's almost like having a very obedient intern who never asks for coffee.
+It's almost like having an obedient intern who never asks for coffee.
 
-To return to headless execution, set `HEADLESS=true` in `.env`.
+To return to normal headless execution, change:
+
+```env
+HEADLESS=true
+```
 
 ### 🔧 Configuration
 
-Settings are loaded from `.env` through `config/settings.py`.
+All settings are loaded from `.env` through `config/settings.py`.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `BASE_URL` | `https://www.saucedemo.com` | Application URL |
+| `BASE_URL` | SauceDemo URL | Application URL |
 | `BROWSER` | `chromium` | Browser selection |
 | `HEADLESS` | `true` | Run without visible browser |
 | `SLOW_MO_MS` | `2000` | Delay between visible browser actions |
@@ -118,51 +163,62 @@ Settings are loaded from `.env` through `config/settings.py`.
 | `SAUCE_LOCKED_OUT_USERNAME` | From `.env` | Locked-out user |
 | `SAUCE_PERFORMANCE_USERNAME` | From `.env` | Performance-glitch user |
 | `SAUCE_PASSWORD` | From `.env` | Valid password |
-| `SAUCE_INVALID_PASSWORD` | From `.env` | Invalid password |
+| `SAUCE_INVALID_PASSWORD` | From `.env` | Incorrect password |
 
-Supported browsers: `chromium`, `firefox`, `webkit`.
+Supported browsers:
 
-Install the selected browser using Playwright before running tests with it.
+- Chromium
+- Firefox
+- WebKit
 
-All test credentials come from `.env`. The example file contains only SauceDemo's publicly provided practice credentials and an intentionally incorrect password.
+Install the selected browser through Playwright before running tests with it.
 
-The actual `.env` file is ignored by Git. Existing environment variables take precedence over values in `.env`.
+All login credentials come from `.env`. The example file contains only SauceDemo's publicly provided practice credentials and an intentionally incorrect password.
+
+The actual `.env` file is ignored by Git, so local credentials aren't committed. Existing environment variables take precedence over values in `.env`.
 
 Missing credentials? Pytest will tell you instead of pretending everything is fine.
 
 ### 🧪 What Exactly Are We Testing?
 
+Here's the breakdown:
+
 | Scenario | What happens | QA objective |
 |---|---|---|
 | Login | Valid login, locked account, invalid password | Authentication validation |
-| Sorting | Sort products by price, low to high | Dynamic data verification |
+| Sorting | Sort products from low to high | Dynamic data verification |
 | Checkout | Add two products, verify cart and totals, complete checkout | End-to-end workflow |
 | Slow User | Wait for performance-glitch inventory | Synchronization and wait handling |
 
-**A few implementation details:**
+**A few implementation details worth mentioning:**
 
-- Sorting reads actual displayed prices and compares them with ascending order. No hard-coded expected prices.
-- Checkout reads the prices of two selected products directly from the application.
-- Cart badge, item total, tax-inclusive total, and confirmation message are verified.
-- Slow-user inventory uses condition-based waiting with a maximum timeout of 15 seconds.
-- Every test gets a fresh browser context and independent test data.
+- **Login:** Uses data-driven testing to validate three authentication scenarios.
+- **Sorting:** Reads actual displayed product prices and compares them against ascending order. No hard-coded expected prices.
+- **Checkout:** Reads prices of Sauce Labs Backpack and Sauce Labs Bike Light directly from the application.
+- **Cart:** Verifies cart badge, item total, tax-inclusive total, and checkout confirmation.
+- **Slow User:** Uses condition-based waiting with a maximum timeout of 15 seconds.
+- **Isolation:** Every test gets a fresh browser context and independent test data.
 
-### 🛡️ Locators, Waits & Evidence
+The idea is simple: test what the application actually displays, not what we hope it displays.
 
-Because XPath that depends on five nested divs is nobody's idea of a good time.
+### 🛡️ Locators, Waits & Failure Evidence
 
-The page objects primarily use SauceDemo's `data-test` attributes because they are stable and directly identify application elements.
+Because XPath depending on five nested divs is nobody's idea of a good time.
 
-A few headings use visible text or stable CSS classes where suitable `data-test` attributes aren't available.
+**Locators**
 
-**Waiting strategy:**
+The page objects primarily use SauceDemo's `data-test` attributes because they directly identify application elements and are less dependent on page layout.
 
-- Playwright auto-waits for actionable elements.
+A few headings use stable visible text or CSS classes where suitable `data-test` attributes aren't available.
+
+**Waiting strategy**
+
+- Playwright automatically waits for elements to become actionable.
 - `expect` assertions wait for the expected page state.
 - Slow-user inventory gets up to 15 seconds.
 - No fixed sleeps.
 
-**Failure evidence:**
+**Failure evidence**
 
 When a test fails after page creation, a full-page screenshot is saved under:
 
@@ -170,13 +226,21 @@ When a test fails after page creation, a full-page screenshot is saved under:
 test-results/
 ```
 
-We don't just report bugs. We bring receipts.
+We don't just report bugs.
+
+**We bring receipts.** 📸
 
 ---
 
 ## 🐍 Part 2: CSV Record Comparison
 
 Now let's move from browser bugs to spreadsheet drama.
+
+Sometimes records go missing. Sometimes unexpected records appear. And sometimes two values look different but are actually the same.
+
+Sounds like a job for Python.
+
+### 🧠 The Main Function
 
 The function:
 
@@ -190,29 +254,35 @@ Lives inside:
 data_comparison/compare_records.py
 ```
 
-It compares two datasets and returns a dictionary containing:
+It compares two datasets and returns a dictionary containing three categories:
 
-- `missing` – Records expected but nowhere to be found.
-- `unexpected` – Records that appeared without an invitation.
-- `mismatched` – Records that exist but have different values.
+| Category | Meaning |
+|---|---|
+| `missing` | Records expected but missing from actual data |
+| `unexpected` | Records present in actual data but absent from expected data |
+| `mismatched` | Records that exist in both datasets but have different values |
 
-It doesn't print anything. Logic and presentation are kept separate.
+The function doesn't print anything. It returns structured results.
 
-Additional helpers:
+Why?
+
+Because comparison logic and report presentation should have separate responsibilities.
+
+**Additional helpers:**
 
 - `load_csv` – Reads CSV files.
 - `format_report` – Converts comparison results into readable output.
 
 ### 🚀 Run the CSV Comparison
 
-Sample files:
+The assignment's sample files are:
 
 ```text
 data/expected.csv
 data/actual.csv
 ```
 
-Run:
+Run the comparison:
 
 ```powershell
 python -m data_comparison.compare_records
@@ -236,6 +306,8 @@ Mismatched:
 
 ### 🔍 What Happened Here?
 
+Let's investigate:
+
 | Record | Result | Explanation |
 |---|---|---|
 | P1001 | ✅ Match | `1500.00` and `1500` are numerically equal |
@@ -245,12 +317,18 @@ Mismatched:
 | P1005 | ❌ Mismatch | Status differs |
 | P1006 | 🚨 Unexpected | Exists only in actual data |
 
-### 🧠 Comparison Rules
+P1004 apparently decided not to show up for work.
+
+P1006 wasn't invited but showed up anyway.
+
+And P1003 and P1005? They have some explaining to do.
+
+### ⚖️ Comparison Rules
 
 The comparison function handles:
 
 - Different row orders.
-- Leading/trailing whitespace.
+- Leading and trailing whitespace.
 - Case-insensitive text comparison.
 - Numeric comparison using Python's `Decimal`.
 - Duplicate keys in either input, raising a descriptive `ValueError`.
@@ -273,6 +351,10 @@ Because QA should understand the data, not just compare strings and panic.
 
 ## 📁 Project Structure
 
+I kept the project separated into logical modules rather than putting everything into one giant Python file.
+
+Here's the structure:
+
 ```text
 ├── config/
 │   └── settings.py
@@ -282,19 +364,20 @@ Because QA should understand the data, not just compare strings and panic.
 │   └── actual.csv
 │
 ├── data_comparison/
-│   ├── compare_records.py
-│   └── ...
+│   └── compare_records.py
 │
 ├── pages/
 │   └── SauceDemo page objects
 │
 ├── tests/
 │   ├── conftest.py
+│   │
 │   ├── task1_tests/
 │   │   ├── test_login.py
 │   │   ├── test_inventory.py
 │   │   ├── test_checkout.py
 │   │   └── test_slow_user.py
+│   │
 │   └── task2_tests/
 │       └── test_compare_records.py
 │
@@ -309,16 +392,18 @@ Because QA should understand the data, not just compare strings and panic.
 
 ### 🏗️ Why This Structure?
 
-Because putting everything into one giant Python file is a crime against maintainability.
+Because maintainability matters. And because scrolling through 1,000 lines in a single file isn't my idea of debugging.
 
-- **Config:** Environment-based settings.
-- **Pages:** Locators and page-specific actions.
+- **Config:** Environment-based browser and URL settings.
+- **Pages:** Page-specific locators and actions.
 - **Task 1 tests:** SauceDemo browser scenarios and assertions.
 - **Task 2 tests:** CSV comparison scenarios and assertions.
 - **Data comparison:** Independent CSV comparison logic.
-- **Test results:** Failure evidence.
+- **Test results:** Failure screenshots and evidence.
 
-Each component has a responsibility. Easier to understand, easier to debug, and easier to extend.
+Each component has its own responsibility.
+
+Easier to understand, easier to debug, and easier to extend.
 
 ---
 
@@ -330,21 +415,25 @@ A few decisions made during implementation:
 2. Checkout uses Sauce Labs Backpack and Sauce Labs Bike Light.
 3. Product prices are read at runtime rather than hard-coded.
 4. Text keys are trimmed and compared case-insensitively.
-5. Numeric values are compared numerically using `Decimal`; other values use trimmed, case-insensitive text comparison.
+5. Numeric values are compared using `Decimal`; other values use trimmed, case-insensitive text comparison.
 
 ---
 
 ## 🚀 What I'd Improve Next
 
-Nothing is ever truly finished in software. QA people especially know this.
+Nothing is ever truly finished in software.
+
+Especially when QA people are involved. We always find one more thing. 😂
 
 Some improvements I'd consider:
 
 - Integrate the test suite into a CI/CD pipeline.
 - Add cross-browser execution for Chromium, Firefox, and WebKit.
-- Expand CSV tests for malformed inputs and edge cases.
+- Expand CSV tests for malformed inputs and additional edge cases.
 - Generate standardized HTML or JUnit test reports.
 - Add more negative and boundary-value scenarios.
+
+Green tests are great. But continuous improvement is better.
 
 ---
 
@@ -358,24 +447,32 @@ But here's the important part:
 
 **Using AI to write code doesn't mean outsourcing the understanding of that code.**
 
-I understand the implementation, can walk through the decisions, explain the test scenarios, debug issues, and modify or extend the solution when required.
+I understand the implementation and can:
 
-I'm happy to explain any part of the code during the technical discussion.
+- Explain the architecture and design decisions.
+- Walk through the test scenarios and assertions.
+- Explain locators, waits, and parameterized testing.
+- Debug issues and investigate failures.
+- Modify existing functionality and extend the solution.
 
-After all, AI can help write the tests, but someone still needs to decide whether the tests actually make sense. 😉
+I'm completely comfortable discussing the implementation during a technical interview.
+
+After all, AI can help write the tests, but someone still needs to decide whether those tests actually make sense. 😉
 
 ---
 
-## 👋 Final Note
+## 👋 That's a Wrap!
 
 Thanks for reviewing my assignment!
 
-I enjoyed working on both parts, especially keeping the automation maintainable and the CSV comparison independent of the UI tests.
+I enjoyed working on both tasks, especially keeping the browser automation maintainable and the CSV comparison independent of UI automation.
 
-**May your builds be green, your locators stable, and your bugs reproducible.** 💚
+I hope the code is as enjoyable to review as it was to build.
 
-<<<<<<< HEAD
-— Dhruv Patel
-=======
-— Dhruv Patel
->>>>>>> 34b357dc3e9416111e4ccd4b1c404ba682cc4628
+**May your builds always be green, your locators always be stable, and your bugs always be reproducible.** 💚
+
+And if something fails?
+
+Well... that's why we have QA.
+
+**— Dhruv Patel**
